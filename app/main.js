@@ -10,6 +10,37 @@ import { dealPage, listPage, missingPage } from "./views.js";
 
 const app = document.getElementById("app");
 
+// "Copy store link" lives on every card: one delegated listener, so it keeps
+// working after each re-render. Clipboard first, with a select-and-copy
+// fallback for browsers that refuse clipboard access, and a brief "Copied"
+// confirmation on the button itself.
+app.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-copy]");
+  if (!button) return;
+  const link = button.getAttribute("data-copy");
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(link);
+    copied = true;
+  } catch {
+    const box = document.createElement("textarea");
+    box.value = link;
+    document.body.appendChild(box);
+    box.select();
+    copied = document.execCommand("copy");
+    box.remove();
+  }
+  if (copied) {
+    const label = button.textContent;
+    button.textContent = "Copied ✓";
+    button.disabled = true;
+    setTimeout(() => {
+      button.textContent = label;
+      button.disabled = false;
+    }, 1500);
+  }
+});
+
 function readState() {
   const hash = location.hash.replace(/^#\/?/, "");
   const [path, query] = hash.split("?");

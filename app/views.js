@@ -53,7 +53,7 @@ function dealCard(d) {
     <p class="card-save">You save ${usd(saved(d))}</p>
     <p class="card-verdict">${verdictBadge(d)}</p>
     <p class="card-checked">Checked ${day(d.checked)}</p>
-    <p class="card-actions"><a class="btn" href="${escape(d.url)}" target="_blank" rel="noopener">View at ${escape(d.store)} ↗</a> <a class="btn btn-ghost" href="#/deal/${encodeURIComponent(d.id)}">Why this verdict</a></p>
+    <p class="card-actions"><a class="btn" href="${escape(d.url)}" target="_blank" rel="noopener">View at ${escape(d.store)} ↗</a> <a class="btn btn-ghost" href="#/deal/${encodeURIComponent(d.id)}">Why this verdict</a> <button class="btn btn-ghost copy-link" type="button" data-copy="${escape(d.url)}">Copy store link</button></p>
   </div>
 </article>`;
 }
@@ -75,13 +75,13 @@ export function listPage(deals, shown, state) {
     )
     .join("");
   const rows = shown.length === 0
-    ? '<li class="empty">No deal matches those filters. <a href="#/">Clear everything</a>.</li>'
+    ? `<li class="empty"><h2>Nothing matches those filters</h2><p>Try widening the search, or start from a proven slice: <a href="#/?verdict=new-low">new lows only</a> or <a href="#/?min=50">50% off or more</a>.</p><p><a href="#/">Clear everything and show all ${deals.length} deals</a>.</p></li>`
     : shown.map((d) => `<li>${dealCard(d)}</li>`).join("");
   return `<section class="stats">
   <div><strong>${t.count}</strong><span>deals checked</span></div>
   <div><strong>${t.stores}</strong><span>stores</span></div>
   <div><strong>${t.lows}</strong><span>new lows</span></div>
-  <div><strong>${usd(t.save)}</strong><span>total savings if you bought one of each</span></div>
+  <div><strong>${usd(t.save)}</strong><span>total savings, one of each</span></div>
 </section>
 <section class="toolbar">
   <label class="search">Search deals <input type="search" id="q" value="${escape(state.q || "")}" placeholder="Try “OLED”, “Dyson”, “headphones”…"></label>
